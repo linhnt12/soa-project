@@ -1,0 +1,121 @@
+openapi: 3.0.3
+info:
+  title: Order Service API
+  version: 1.0.0
+  description: API xử lý đơn hàng cho hệ thống đặt hàng
+
+servers:
+  - url: http://localhost:3002
+    description: Local server
+
+tags:
+  - name: Order
+    description: Các API liên quan đến đặt hàng
+
+paths:
+  /orders/place:
+    post:
+      tags:
+        - Order
+      summary: Đặt hàng và gửi email xác nhận
+      description: Xử lý đặt hàng bằng cách xác thực người dùng, kiểm tra kho, giảm kho, xóa giỏ hàng, và gửi email xác nhận đơn hàng.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Không yêu cầu body, thông tin người dùng được lấy từ token.
+      responses:
+        '200':
+          description: Đặt hàng thành công hoặc gặp lỗi (kiểm tra status trong response)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/OrderDetailDto'
+                  - $ref: '#/components/schemas/OrderResponseDto'
+        '401':
+          description: Token không hợp lệ hoặc thiếu
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    OrderDetailDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 123
+        userId:
+          type: integer
+          example: 1
+        customerName:
+          type: string
+          example: "user1"
+        customerEmail:
+          type: string
+          format: email
+          example: "user@example.com"
+        customerPhone:
+          type: string
+          example: "123456789"
+        customerAddress:
+          type: string
+          example: "123 Street"
+        orderDate:
+          type: string
+          format: date-time
+          example: "2025-05-05T12:34:56"
+        status:
+          type: string
+          example: "PLACED"
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemDto'
+      description: Chi tiết đơn hàng khi đặt hàng thành công
+
+    OrderItemDto:
+      type: object
+      properties:
+        productId:
+          type: integer
+          example: 101
+        productName:
+          type: string
+          example: "Product A"
+        quantity:
+          type: integer
+          example: 2
+        price:
+          type: number
+          format: double
+          example: 10.0
+        imageUrl:
+          type: string
+          example: "image url for product A"
+      description: Thông tin sản phẩm trong đơn hàng
+
+    OrderResponseDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [SUCCESS, ERROR]
+          example: "ERROR"
+        message:
+          type: string
+          example: "Cart is empty"
+        orderId:
+          type: integer
+          nullable: true
+          example: null
+      description: Phản hồi lỗi hoặc trạng thái khi đặt hàng thất bại

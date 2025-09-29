@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: Email Service API
+  version: 1.0.0
+  description: API gửi email cho hệ thống đặt hàng
+
+servers:
+  - url: http://localhost:3005
+    description: Local server
+
+tags:
+  - name: Email
+    description: Các API liên quan đến gửi email
+
+paths:
+  /email/send:
+    post:
+      tags:
+        - Email
+      summary: Gửi email tới người nhận
+      description: Gửi email với thông tin người nhận, tiêu đề, và nội dung, thường được sử dụng để gửi email xác nhận đơn hàng từ order-service.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailDto'
+      responses:
+        '200':
+          description: Email được gửi thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Email sent successfully"
+        '500':
+          description: Lỗi khi gửi email
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Failed to send email: <error message>"
+
+components:
+  schemas:
+    EmailDto:
+      type: object
+      required:
+        - to
+        - subject
+        - content
+      properties:
+        to:
+          type: string
+          format: email
+          example: "user@example.com"
+        subject:
+          type: string
+          example: "Order Confirmation"
+        content:
+          type: string
+          example: "Your order with ID 123 has been placed successfully."
+      description: Thông tin email cần gửi

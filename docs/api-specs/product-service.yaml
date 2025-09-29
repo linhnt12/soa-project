@@ -1,0 +1,212 @@
+openapi: 3.0.3
+info:
+  title: Product Service API
+  version: 1.0.0
+  description: Quản lý sản phẩm và tồn kho
+
+servers:
+  - url: http://localhost:3001
+    description: Local server
+
+tags:
+  - name: Product
+    description: Các API quản lý sản phẩm
+
+paths:
+  /products:
+    get:
+      tags: [Product]
+      summary: Lấy danh sách tất cả sản phẩm
+      responses:
+        '200':
+          description: Danh sách sản phẩm
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+    post:
+      tags: [Product]
+      summary: Tạo mới sản phẩm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductDto'
+      responses:
+        '201':
+          description: Sản phẩm được tạo thành công
+
+  /products/{id}:
+    get:
+      tags: [Product]
+      summary: Lấy chi tiết sản phẩm theo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thông tin sản phẩm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+
+    put:
+      tags: [Product]
+      summary: Cập nhật thông tin sản phẩm
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductDto'
+      responses:
+        '200':
+          description: Cập nhật thành công
+
+    delete:
+      tags: [Product]
+      summary: Xóa sản phẩm
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Xóa thành công
+
+  /products/check-stock:
+    post:
+      tags: [Product]
+      summary: Kiểm tra tồn kho sản phẩm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - quantity
+              properties:
+                id:
+                  type: integer
+                  example: 1
+                quantity:
+                  type: integer
+                  example: 3
+      responses:
+        '200':
+          description: Kết quả kiểm tra
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available:
+                    type: boolean
+                  currentStock:
+                    type: integer
+
+  /products/reduce-stock:
+    post:
+      tags: [Product]
+      summary: Giảm số lượng sản phẩm trong kho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - quantity
+              properties:
+                id:
+                  type: integer
+                  example: 1
+                quantity:
+                  type: integer
+                  example: 2
+      responses:
+        '200':
+          description: Đã cập nhật kho thành công
+
+components:
+  schemas:
+    CreateProductDto:
+      type: object
+      required:
+        - name
+        - price
+        - stock
+        - imageUrl
+      properties:
+        name:
+          type: string
+          example: "Sản phẩm A"
+        price:
+          type: number
+          format: float
+          example: 100000
+        stock:
+          type: integer
+          example: 10
+        imageUrl:
+          type: string
+          format: uri
+          example: "https://example.com/image.jpg"
+
+    UpdateProductDto:
+      type: object
+      required:
+        - name
+        - price
+        - stock
+        - imageUrl
+      properties:
+        name:
+          type: string
+          example: "Sản phẩm B"
+        price:
+          type: number
+          format: float
+          example: 200000
+        stock:
+          type: integer
+          example: 5
+        imageUrl:
+          type: string
+          format: uri
+          example: "https://example.com/image2.jpg"
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+          format: float
+        stock:
+          type: integer
+        imageUrl:
+          type: string
+          format: uri

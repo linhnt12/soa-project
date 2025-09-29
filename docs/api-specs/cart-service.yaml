@@ -1,0 +1,147 @@
+openapi: 3.0.3
+info:
+  title: Cart Service API
+  version: 1.0.0
+  description: API quản lý giỏ hàng cho hệ thống đặt hàng
+
+servers:
+  - url: http://localhost:3004
+    description: Local server
+
+tags:
+  - name: Cart
+    description: Các API liên quan đến giỏ hàng
+
+paths:
+  /cart/add:
+    post:
+      tags:
+        - Cart
+      summary: Thêm sản phẩm vào giỏ hàng
+      description: Thêm một hoặc nhiều sản phẩm vào giỏ hàng sau khi xác thực người dùng và kiểm tra kho. Yêu cầu token JWT để lấy userId.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/AddToCartRequestDto'
+      responses:
+        '200':
+          description: Thêm sản phẩm thành công hoặc gặp lỗi (kiểm tra status trong response)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponseDto'
+        '401':
+          description: Token không hợp lệ hoặc thiếu
+
+  /cart/{userId}:
+    get:
+      tags:
+        - Cart
+      summary: Lấy thông tin giỏ hàng
+      description: Trả về thông tin giỏ hàng của người dùng dựa trên userId. Nếu giỏ hàng không tồn tại, trả về giỏ hàng rỗng.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID của người dùng
+      responses:
+        '200':
+          description: Thông tin giỏ hàng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+
+  /cart/{userId}/clear:
+    post:
+      tags:
+        - Cart
+      summary: Xóa giỏ hàng
+      description: Xóa toàn bộ giỏ hàng của người dùng dựa trên userId.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID của người dùng
+      responses:
+        '200':
+          description: Giỏ hàng đã được xóa
+        '404':
+          description: Giỏ hàng không tồn tại
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AddToCartRequestDto:
+      type: object
+      required:
+        - productId
+        - quantity
+      properties:
+        productId:
+          type: integer
+          example: 101
+        quantity:
+          type: integer
+          example: 2
+      description: Thông tin sản phẩm cần thêm vào giỏ hàng
+
+    CartResponseDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [SUCCESS, ERROR]
+          example: "SUCCESS"
+        message:
+          type: string
+          example: "Products added to cart successfully"
+      description: Phản hồi trạng thái khi thêm sản phẩm vào giỏ hàng
+
+    CartDto:
+      type: object
+      properties:
+        userId:
+          type: integer
+          example: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemDto'
+      description: Thông tin giỏ hàng của người dùng
+
+    CartItemDto:
+      type: object
+      properties:
+        productId:
+          type: integer
+          example: 101
+        productName:
+          type: string
+          example: "Product A"
+        quantity:
+          type: integer
+          example: 2
+        price:
+          type: number
+          format: double
+          example: 10.0
+        imageUrl:
+          type: string
+          example: "image url for product A"
+      description: Thông tin sản phẩm trong giỏ hàng
